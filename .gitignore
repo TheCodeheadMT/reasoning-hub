@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*kubeconfig*
+*.secret.yaml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local state and model files
+*.db
+*.sqlite*
+*.safetensors
+*.gguf
+.claude/settings.local.json
