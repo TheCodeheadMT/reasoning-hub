@@ -2,7 +2,7 @@
 
 Prototype of the Reasoning Hub: one gateway that gives apps a chat API and an MCP server, enforces a data rule, and routes each request to a local model or an external API.
 
-**Status:** the gateway core (step 2) is built and tested against fake models. Nothing is deployed yet.
+**Status:** the gateway is deployed on mimir and serves the local 27B model. Open-Jev, smaller test models and external APIs are not connected yet.
 
 - [DESIGN.md](DESIGN.md): architecture, models, security and the step-by-step build plan
 - [NOTES.md](NOTES.md): decisions and progress log

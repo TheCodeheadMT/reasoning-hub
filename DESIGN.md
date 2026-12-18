@@ -1,6 +1,6 @@
 # Reasoning Hub prototype on Kubernetes: design and build plan
 
-Status: revision 2, 2026-12-18. Step 2 is built; nothing is deployed. Revision 2 adds swappable test models (section 5) and real external API keys (section 6). Decisions are logged in [NOTES.md](NOTES.md).
+Status: revision 2, 2026-12-18. Steps 2 and 3 are done. Revision 2 adds swappable test models (section 5) and real external API keys (section 6). Decisions are logged in [NOTES.md](NOTES.md).
 
 ## 1. Summary
 

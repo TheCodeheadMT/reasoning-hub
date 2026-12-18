@@ -21,10 +21,18 @@
 | 2026-12-18 | Step 2 | Built the gateway core and external proxy. 75 tests pass. Gate met with a fake provider: 9,408 combinations of header, model, app, content, streaming and Open-Jev state. Ten safety checks were removed one at a time and the tests caught each one. Also run as a real server against fake models. |
 | 2026-12-18 | Step 3 | Image and CI done: `ghcr.io/thecodeheadmt/reasoning-hub`, tagged by commit. Manifests rehearsed on a temporary local cluster: chat, streaming, 401 on a bad key, blocked outsiders, no internet from the hub, log kept across a restart. The hub could still reach the Kubernetes API there (refused with 403); recheck on mimir. Not deployed to mimir yet. |
 | 2026-12-18 | mimir | `hello-llm` is healthy again. After a restart the GPU still reports 233 W while idle at 35 C and 210 MHz, so the power fault remains. |
+| 2026-12-18 | Step 3 | **Deployed to mimir** through Argo CD (`mimir-gitops` at `685f6ba`). Synced and Healthy. Real chats through the 27B work: `auto`, both tiers, named model and streaming. The thinking switch works on Qwen3.8. Bad key 401, external 403, disallowed class 403, unloaded model 503. The hub reaches vLLM but not the internet, the LAN, Argo CD or the Kubernetes API. Another app's pod cannot reach the hub directly. |
+| 2026-12-18 | mimir | The GPU power cap is now 370 W, not 280 W. The 27B decodes at 26.4 tokens/s, up from 10.1, but the GPU still throttles to 525-660 MHz while reporting 350-369 W at 43-45 C. |
+
+### Open after step 3
+
+- The step 3 gate also asks that a test pod cannot reach Open-Jev. Open-Jev is not deployed yet, so check it in step 1.
+- `hub-profile` does not exist yet, although the 503 message names it. It comes in step 1.
+- New images are not deployed automatically. Change `newTag` in `mimir-gitops` to release one.
 
 ### Open after step 2
 
-- Not yet run against a real model, real Open-Jev or a real provider.
+- Not yet run against real Open-Jev or a real provider.
 - Open-Jev starts in `shadow` mode: it is logged, and the simple rule decides. Its thresholds (0.5 reasoning, 0.2 personal information) are placeholders until step 5.
 - Rate limits, token budgets, the bounded queue and MCP come in step 6.
 
