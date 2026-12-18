@@ -19,6 +19,8 @@
 | 2026-12-18 | Design | Wrote revisions 1 and 2. mimir was unreachable from the PC, so its capacity is unchecked. |
 | 2026-12-18 | Step 0 | Read-only check of mimir, plus one short test prompt. Healthy except for the two problems below. |
 | 2026-12-18 | Step 2 | Built the gateway core and external proxy. 75 tests pass. Gate met with a fake provider: 9,408 combinations of header, model, app, content, streaming and Open-Jev state. Ten safety checks were removed one at a time and the tests caught each one. Also run as a real server against fake models. |
+| 2026-12-18 | Step 3 | Image and CI done: `ghcr.io/thecodeheadmt/reasoning-hub`, tagged by commit. Manifests rehearsed on a temporary local cluster: chat, streaming, 401 on a bad key, blocked outsiders, no internet from the hub, log kept across a restart. The hub could still reach the Kubernetes API there (refused with 403); recheck on mimir. Not deployed to mimir yet. |
+| 2026-12-18 | mimir | `hello-llm` is healthy again. After a restart the GPU still reports 233 W while idle at 35 C and 210 MHz, so the power fault remains. |
 
 ### Open after step 2
 
@@ -49,6 +51,6 @@ Under load the GPU ran at 100% use but only 225 MHz, and the driver gave the sof
 
 232 W at idle and 44 C do not fit together. The likely cause is a wrong power reading, from a loose or bad PCIe power cable or a faulty sensor on the card. This is not confirmed. **Do not raise the power cap until it is.**
 
-### Problem 2: `hello-llm` is crashing (open)
+### Problem 2: `hello-llm` is crashing (fixed 2026-12-18)
 
 The Secret `llm-key` in namespace `hello` exists, but its value is empty. The app exits with "Missing credentials". It needs the same value as `vllm-api-key` in `llm`.
