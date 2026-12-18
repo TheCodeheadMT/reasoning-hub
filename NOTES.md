@@ -18,6 +18,13 @@
 |---|---|---|
 | 2026-12-18 | Design | Wrote revisions 1 and 2. mimir was unreachable from the PC, so its capacity is unchecked. |
 | 2026-12-18 | Step 0 | Read-only check of mimir, plus one short test prompt. Healthy except for the two problems below. |
+| 2026-12-18 | Step 2 | Built the gateway core and external proxy. 75 tests pass. Gate met with a fake provider: 9,408 combinations of header, model, app, content, streaming and Open-Jev state. Ten safety checks were removed one at a time and the tests caught each one. Also run as a real server against fake models. |
+
+### Open after step 2
+
+- Not yet run against a real model, real Open-Jev or a real provider.
+- Open-Jev starts in `shadow` mode: it is logged, and the simple rule decides. Its thresholds (0.5 reasoning, 0.2 personal information) are placeholders until step 5.
+- Rate limits, token budgets, the bounded queue and MCP come in step 6.
 
 ## mimir check, 2026-12-18
 

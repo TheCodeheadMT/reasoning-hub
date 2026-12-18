@@ -1,0 +1,8 @@
+# Copy to apps.yaml (ignored by Git) or mount it from a Secret.
+# Make an entry with: python -m hub.keys my-app
+apps:
+  - name: example
+    key_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    default_class: pii
+    allowed_classes: [public, internal, pii]
+    external: false

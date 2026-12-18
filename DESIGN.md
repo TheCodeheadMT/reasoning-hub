@@ -1,6 +1,6 @@
 # Reasoning Hub prototype on Kubernetes: design and build plan
 
-Status: revision 2, 2026-12-18. Nothing has been built or deployed. Revision 2 adds swappable test models (section 5) and real external API keys (section 6). Decisions are logged in [NOTES.md](NOTES.md).
+Status: revision 2, 2026-12-18. Step 2 is built; nothing is deployed. Revision 2 adds swappable test models (section 5) and real external API keys (section 6). Decisions are logged in [NOTES.md](NOTES.md).
 
 ## 1. Summary
 
@@ -73,7 +73,7 @@ Use only synthetic data. mimir is a lab machine with no authorization to operate
 | `hub-document` | the fast 4B model | off | 1,000 tokens | 85% |
 | `hub-reasoning` | the lab model (9-12B) | on | 4,000 tokens | 15% |
 
-If only one model is loaded, both tiers use it with these settings. Either tier can also point at an external model for `public` requests. The models stand in for the real tiers: they test routing, not the quality of a 550-675B model.
+If only one model is loaded, both tiers use it with these settings. External models are used only when a request names one. `auto` and the tiers always stay local. The models stand in for the real tiers: they test routing, not the quality of a 550-675B model.
 
 ## 4. Request rules
 
@@ -123,7 +123,9 @@ The supplier check runs last, immediately before the request is sent, so no earl
 | Cost grows with the number of candidates | Two yes/no questions, so two sequences per request |
 | No authentication; it also serves demo pages | No Ingress. A NetworkPolicy admits only the hub. |
 
-Because the text sent to Open-Jev may be trimmed, its PII answer covers only what it saw. The pattern checks scan the whole request, and a request that was trimmed is not eligible for external supply.
+Because the text sent to Open-Jev may be trimmed, its PII answer covers only what it saw. **Known limit:** the pattern checks find numbers, email addresses and CUI markings. They cannot find a bare name or a description of a person. For those, the declared class and Open-Jev are the only checks, and Open-Jev can be wrong. Images and files cannot be read, so they count as `pii`.
+
+The pattern checks scan the whole request, and a request that was trimmed is not eligible for external supply.
 
 ## 5. Models and GPU profiles
 

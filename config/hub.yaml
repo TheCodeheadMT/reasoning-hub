@@ -1,0 +1,51 @@
+# Models, tiers and limits. No secrets belong in this file.
+
+local_models:
+  qwen3.5-4b:
+    base_url: http://vllm-fast.llm.svc.cluster.local:8000/v1
+    load_hint: hub-profile pair qwen3.5-9b
+  qwen3.5-9b:
+    base_url: http://vllm-lab-qwen9b.llm.svc.cluster.local:8000/v1
+    load_hint: hub-profile pair qwen3.5-9b
+  gemma-4-12b:
+    base_url: http://vllm-lab-gemma12b.llm.svc.cluster.local:8000/v1
+    load_hint: hub-profile pair gemma-4-12b
+  qwen3.8-27b:
+    base_url: http://vllm.llm.svc.cluster.local:8000/v1
+    load_hint: hub-profile solo qwen3.8-27b
+
+# Each tier uses the first model in its list that is loaded.
+tiers:
+  hub-document:
+    models: [qwen3.5-4b, qwen3.5-9b, gemma-4-12b, qwen3.8-27b]
+    thinking: false
+    max_tokens: 1000
+  hub-reasoning:
+    models: [qwen3.5-9b, gemma-4-12b, qwen3.8-27b, qwen3.5-4b]
+    thinking: true
+    max_tokens: 4000
+
+router:
+  url: http://jev.reasoning-hub.svc.cluster.local:8791/v1/systemone
+  # shadow: log Open-Jev's opinion, let the simple rule decide. active: Open-Jev decides.
+  mode: shadow
+  reasoning_threshold: 0.5
+  pii_threshold: 0.2
+  auto_wait_seconds: 2.5
+  external_wait_seconds: 30
+  max_chars: 8000
+
+external:
+  proxy_url: http://external-proxy.reasoning-hub.svc.cluster.local:8081
+  monthly_cap_usd: 10.0
+  max_output_tokens: 4000
+  providers:
+    openai:
+      base_url: https://api.openai.com/v1
+      max_tokens_field: max_completion_tokens
+  models:
+    gpt-6-luna:
+      provider: openai
+      # Third-party list prices from December 2026. Confirm with the provider before enabling.
+      input_usd_per_million: 0.10
+      output_usd_per_million: 0.50
