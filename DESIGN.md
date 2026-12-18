@@ -172,7 +172,7 @@ The fast, first two lab and 27B models total about 40 GB on disk. The 2 TB drive
 
 ### System memory
 
-mimir has about 31 GiB of usable RAM.
+mimir has 58.7 GiB of usable RAM, checked live on 2026-12-18. With the 27B loaded, 27.2 GiB is in use.
 
 | Workload | `pair` request | `solo` request |
 |---|---|---|
@@ -182,7 +182,7 @@ mimir has about 31 GiB of usable RAM.
 | hub and external-proxy | 0.5 GiB | 0.5 GiB |
 | **Total** | **19.6 GiB** | **23.6 GiB** |
 
-Argo CD, the GPU Operator and k3s come on top. The 6 GiB per small model is my estimate. **mimir was unreachable when I wrote this, so check all of these in steps 0 and 1.**
+Argo CD, the GPU Operator and k3s come on top. The 6 GiB per small model is my estimate, to check in step 1. Both profiles fit with room to spare.
 
 Open-Jev's CPU speed is also unknown. The one published figure is 17.21 s for a four-category request on 2 vCPUs. The 9950X is far larger and two yes/no questions are less work. If it is still too slow, use `router`.
 
@@ -249,13 +249,14 @@ The gateway reaches each model over HTTP, so replacing a chat model is a profile
 Each step ends with a gate. Do not start the next step until it passes.
 
 ### Step 0: Prepare mimir
-- Connect from a network that reaches `192.168.0.3`. Today this PC is on `192.168.4.x`, and the connection fails.
-- Run `mimir-up.sh check`, then record free memory, free disk and Argo CD status.
+- Done 2026-12-18: the cluster is reachable and healthy, and Git matches it. Results are in [NOTES.md](NOTES.md).
+- Still to do: fix the GPU power fault and the `hello-llm` key, and check free disk with `df -h / /models`.
 - Run `git pull` in `D:\code\mimir-gitops`. The local clone is five commits behind GitHub and lacks the vLLM crash fix, so do not apply manifests from it. Argo CD reads GitHub, which is current.
 
 **Gate:** all checks pass, Git matches the cluster, and at least 8 GiB of memory is free with vLLM running.
 
 ### Step 1: Shared GPU and Open-Jev speed
+- **Blocked until the GPU power fault in [NOTES.md](NOTES.md) is fixed.** Speed results from a throttled GPU mean nothing.
 - Turn on time-slicing. Add the fast and first two lab models, `hub-profile`, and a profile option in `mimir-up.sh`.
 - Review the Open-Jev code, then build its CPU and GPU images. Run it with no Ingress.
 - Send 200 synthetic requests, two yes/no questions each, at 200, 1,000 and 3,000 tokens. Record P50, P95 and peak memory, on CPU under `pair` and on GPU under `router`.

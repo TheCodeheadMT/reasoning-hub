@@ -17,3 +17,31 @@
 | Date | Step | What happened |
 |---|---|---|
 | 2026-12-18 | Design | Wrote revisions 1 and 2. mimir was unreachable from the PC, so its capacity is unchecked. |
+| 2026-12-18 | Step 0 | Read-only check of mimir, plus one short test prompt. Healthy except for the two problems below. |
+
+## mimir check, 2026-12-18
+
+| Item | Result |
+|---|---|
+| Node | Ready, no memory or disk pressure, k3s v1.36.7 |
+| RAM | 58.7 GiB usable, 27.2 GiB in use |
+| GPU | 1 slot advertised, 20.8 GiB in use by the 27B |
+| 27B context cache | 34,952 tokens, so only one full 32,768-token request fits at a time |
+| Argo CD | 5 apps Synced at `164f4b6`; 4 Healthy, `hello-llm` Degraded |
+| Web | `llm.lan` 401 without a key (correct), `chat.lan` 200, `argocd.lan` 200, `hello.lan` 503 |
+| Free disk | Not measured: SSH refused this PC's key |
+
+### Problem 1: GPU throttled to 225 MHz (open)
+
+Under load the GPU ran at 100% use but only 225 MHz, and the driver gave the software power cap as the reason. The 27B decoded at 10.1 tokens/s.
+
+| | Core clock | Reported power | Cap | Temperature |
+|---|---|---|---|---|
+| Idle | 210 MHz | 232 W | 280 W | 44 C |
+| Busy | 225 MHz | 328 W | 280 W | 49-53 C |
+
+232 W at idle and 44 C do not fit together. The likely cause is a wrong power reading, from a loose or bad PCIe power cable or a faulty sensor on the card. This is not confirmed. **Do not raise the power cap until it is.**
+
+### Problem 2: `hello-llm` is crashing (open)
+
+The Secret `llm-key` in namespace `hello` exists, but its value is empty. The app exits with "Missing credentials". It needs the same value as `vllm-api-key` in `llm`.
