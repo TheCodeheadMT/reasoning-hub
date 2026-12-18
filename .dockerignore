@@ -1,0 +1,4 @@
+*
+!hub/*.py
+!config/hub.yaml
+!requirements.lock

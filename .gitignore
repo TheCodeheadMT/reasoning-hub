@@ -24,3 +24,6 @@ __pycache__/
 # App keys (hashes), kept out of Git
 config/apps.yaml
 *.egg-info/
+
+# Drafts of files that belong in mimir-gitops
+gitops-draft/
