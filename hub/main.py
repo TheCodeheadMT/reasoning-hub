@@ -102,8 +102,18 @@ class Hub:
             raise Refused(403, f"{data_class.label} data may not go to an external model ({reason})")
 
         advice = None
-        if external or name == "auto":
-            router = settings.router
+        router = settings.router
+        # In shadow mode, wait for advice only when it could change what happens to the request.
+        could_refuse = data_class < DataClass.PII and DataClass.PII not in app.allowed_classes
+        if name == "auto" and router.mode == "shadow" and not could_refuse:
+            row["reasoning_threshold"] = router.reasoning_threshold
+
+            def report(late):
+                row.update(jev_pii=late.pii, jev_reasoning=late.reasoning)
+                self.store.add_advice(row["id"], late.pii, late.reasoning)
+
+            self.jev.ask_later(body, report)
+        elif external or name == "auto":
             wait = router.external_wait_seconds if external else router.auto_wait_seconds
             advice = await self.jev.ask(body, wait)
             row["reasoning_threshold"] = router.reasoning_threshold
@@ -143,7 +153,8 @@ class Hub:
                 over = advice.reasoning >= settings.router.reasoning_threshold
                 tier_name, why = ("hub-reasoning" if over else "hub-document"), "open_jev"
             else:
-                tier_name, why = rule, ("simple_rule_shadow" if advice else "simple_rule_no_advice")
+                shadow = settings.router.mode == "shadow"
+                tier_name, why = rule, ("simple_rule_shadow" if shadow else "simple_rule_no_advice")
         elif name in settings.tiers:
             tier_name, why = name, "named"
         elif name in settings.local_models:

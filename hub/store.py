@@ -36,6 +36,12 @@ class Store:
             self._db.execute(f"INSERT INTO requests ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})",
                              tuple(row.values()))
 
+    def add_advice(self, request_id: str, pii: float, reasoning: float):
+        """Fill in advice that arrived after the request was logged."""
+        with self._lock:
+            self._db.execute("UPDATE requests SET jev_pii = ?, jev_reasoning = ? WHERE id = ?",
+                             (pii, reasoning, request_id))
+
     def requests(self) -> list[dict]:
         with self._lock:
             return [dict(r) for r in self._db.execute("SELECT * FROM requests ORDER BY rowid")]

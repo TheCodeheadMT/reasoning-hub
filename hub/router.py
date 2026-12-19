@@ -60,6 +60,7 @@ class OpenJev:
         self._client = httpx.AsyncClient(transport=transport, timeout=120)
         self._lock = asyncio.Lock()
         self._running: set[asyncio.Task] = set()
+        self._later: set[asyncio.Task] = set()
 
     async def ask(self, body: dict, wait: float) -> Advice | None:
         """Return advice, or None if it does not arrive within `wait` seconds."""
@@ -76,6 +77,19 @@ class OpenJev:
         remaining = max(deadline - asyncio.get_running_loop().time(), 0.001)
         done, _ = await asyncio.wait({task}, timeout=remaining)
         return task.result() if done else None
+
+    def ask_later(self, body: dict, report):
+        """Ask without making the caller wait. Skipped when Open-Jev is busy, so no backlog can build up."""
+        if self._lock.locked() or self._later:
+            return
+
+        async def ask_and_report():
+            if advice := await self.ask(body, 120):
+                report(advice)
+
+        task = asyncio.create_task(ask_and_report())
+        self._later.add(task)
+        task.add_done_callback(self._later.discard)
 
     def _finished(self, task):
         self._running.discard(task)
@@ -95,7 +109,8 @@ class OpenJev:
             return None
 
     async def close(self):
-        for task in list(self._running):
-            task.cancel()
-        await asyncio.gather(*self._running, return_exceptions=True)
+        for group in (list(self._later), list(self._running)):
+            for task in group:
+                task.cancel()
+            await asyncio.gather(*group, return_exceptions=True)
         await self._client.aclose()

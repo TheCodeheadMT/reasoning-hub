@@ -23,11 +23,13 @@
 | 2026-12-18 | mimir | `hello-llm` is healthy again. After a restart the GPU still reports 233 W while idle at 35 C and 210 MHz, so the power fault remains. |
 | 2026-12-18 | Step 3 | **Deployed to mimir** through Argo CD (`mimir-gitops` at `685f6ba`). Synced and Healthy. Real chats through the 27B work: `auto`, both tiers, named model and streaming. The thinking switch works on Qwen3.8. Bad key 401, external 403, disallowed class 403, unloaded model 503. The hub reaches vLLM but not the internet, the LAN, Argo CD or the Kubernetes API. Another app's pod cannot reach the hub directly. |
 | 2026-12-18 | mimir | The GPU power cap is now 370 W, not 280 W. The 27B decodes at 26.4 tokens/s, up from 10.1, but the GPU still throttles to 525-660 MHz while reporting 350-369 W at 43-45 C. |
+| 2026-12-18 | Step 1 | Prepared, not deployed. Added `hub-profile`, three model Deployments, GPU sharing, Open-Jev for CPU and GPU, and the `mimir-up.sh` change. Reviewed the Open-Jev code at the pinned commit: no unsafe loading, no network use at run time. 96 tests pass; six breakages of `hub-profile` were all caught. |
+| 2026-12-18 | Step 1 | Ran the real Open-Jev on the PC's CPU with the hub. Scores look sensible on 7 hand-written prompts. It is too slow on a CPU to route live (see DESIGN.md section 5), so shadow mode no longer makes chats wait for it. |
+| 2026-12-18 | PC | PyTorch crashes at random on the PC's RTX 5090 in Docker, even on a basic comparison, with CUDA 12.8 and 13.2 builds. The GPU version of Open-Jev is therefore untested until it runs on mimir. |
 
 ### Open after step 3
 
 - The step 3 gate also asks that a test pod cannot reach Open-Jev. Open-Jev is not deployed yet, so check it in step 1.
-- `hub-profile` does not exist yet, although the 503 message names it. It comes in step 1.
 - New images are not deployed automatically. Change `newTag` in `mimir-gitops` to release one.
 
 ### Open after step 2
@@ -48,7 +50,9 @@
 | Web | `llm.lan` 401 without a key (correct), `chat.lan` 200, `argocd.lan` 200, `hello.lan` 503 |
 | Free disk | Not measured: SSH refused this PC's key |
 
-### Problem 1: GPU throttled to 225 MHz (open)
+### Problem 1: GPU throttled by a false power reading (open, worked around)
+
+**Superseded:** the live diagnosis is in `Local_Inference/IMPLEMENTATION_PLAN.md`. A new power supply, new cables and the second BIOS did not help, so the card's own power sensor is the main suspect. The cap is deliberately 370 W and must not go higher. The first findings below are kept as a record.
 
 Under load the GPU ran at 100% use but only 225 MHz, and the driver gave the software power cap as the reason. The 27B decoded at 10.1 tokens/s.
 
@@ -57,7 +61,7 @@ Under load the GPU ran at 100% use but only 225 MHz, and the driver gave the sof
 | Idle | 210 MHz | 232 W | 280 W | 44 C |
 | Busy | 225 MHz | 328 W | 280 W | 49-53 C |
 
-232 W at idle and 44 C do not fit together. The likely cause is a wrong power reading, from a loose or bad PCIe power cable or a faulty sensor on the card. This is not confirmed. **Do not raise the power cap until it is.**
+232 W at idle and 44 C do not fit together. The likely cause is a wrong power reading, from a loose or bad PCIe power cable or a faulty sensor on the card. This was not confirmed.
 
 ### Problem 2: `hello-llm` is crashing (fixed 2026-12-18)
 

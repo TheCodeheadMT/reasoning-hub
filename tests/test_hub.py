@@ -21,6 +21,14 @@ def sent(call):
     return json.loads(call.content)
 
 
+def wait_for_advice(world, index=-1):
+    for _ in range(100):
+        if world.log()[index]["jev_pii"] is not None:
+            break
+        time.sleep(0.05)
+    return world.log()[index]
+
+
 def test_key_is_required(world):
     for headers in ({}, {"Authorization": "Bearer nope"}, {"Authorization": "Basic key-open"}):
         assert world.client.get("/v1/models", headers=headers).status_code == 401
@@ -53,8 +61,29 @@ def test_unloaded_model_says_how_to_load_it(world):
 def test_shadow_mode_logs_but_does_not_follow_open_jev(world):
     world.jev_reasoning = 0.99
     assert world.chat("What is the capital of France?").headers["x-hub-tier"] == "hub-document"
-    row = world.log()[-1]
+    row = wait_for_advice(world)
     assert row["jev_reasoning"] == 0.99 and row["tier_reason"] == "simple_rule_shadow"
+
+
+def test_shadow_mode_does_not_keep_anyone_waiting(make_world):
+    config = {**CONFIG, "router": {**CONFIG["router"]}}
+    world = make_world(config=config)
+    world.hub.state.settings.router.auto_wait_seconds = 5
+    world.jev_delay = 1.0
+    started = time.monotonic()
+    for _ in range(3):
+        assert world.chat().status_code == 200
+    assert time.monotonic() - started < 0.8
+    assert len(world.jev_calls) == 1  # the others were skipped, not queued
+    assert world.log()[0]["jev_pii"] is None
+    assert wait_for_advice(world, 0)["jev_pii"] == 0.01
+    assert [r["jev_pii"] for r in world.log()[1:]] == [None, None]
+
+
+def test_shadow_mode_still_waits_when_advice_could_refuse_the_request(world):
+    world.jev_pii = 0.97
+    reply = world.chat(app="public-only")
+    assert reply.status_code == 403 and world.local_calls == []
 
 
 def test_active_mode_follows_open_jev(make_world):

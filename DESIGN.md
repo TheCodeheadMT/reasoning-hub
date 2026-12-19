@@ -117,6 +117,7 @@ The supplier check runs last, immediately before the request is sent, so no earl
 
 | Limit, from its code and docs | What the hub does |
 |---|---|
+| It is slow on a CPU | In shadow mode the hub does not wait for it, except when its answer could refuse the request. The answer is logged when it arrives. |
 | A lock allows one inference at a time | One call in flight. Others wait briefly, then use the simple rule. |
 | A client timeout does not stop the inference | After a timeout, pause calls until Open-Jev is free |
 | Input over 4,096 tokens is rejected with a 422 | For the tier question, send the system prompt and the latest message, trimmed |
@@ -169,7 +170,7 @@ The fast, first two lab and 27B models total about 40 GB on disk. The 2 TB drive
 
 - **Time-slicing does not isolate memory.** Kubernetes will no longer stop two large models from starting together, as it does today. Only `hub-profile` and the memory fractions prevent it, so always switch with the script.
 - **Models slow each other down** when both are busy. Measure speed with one model active, and say which profile was used.
-- **`mimir-up.sh` starts the 27B by default.** Run after a reboot, it would collide with `pair`. It needs a profile option first.
+- **`mimir-up.sh` starts the 27B by default.** The old version would collide with `pair`. Install the updated version, which stops the other models first, before using `pair` or `router`.
 - **`hello-llm` and Open WebUI expect `qwen3.8-27b`.** They fail while another profile is active, until they point at the hub.
 
 ### System memory
@@ -179,14 +180,14 @@ mimir has 58.7 GiB of usable RAM, checked live on 2026-12-18. With the 27B loade
 | Workload | `pair` request | `solo` request |
 |---|---|---|
 | Models | 2 x 6 GiB | 16 GiB |
-| Open-Jev 2B on CPU (limit 10 GiB) | 6 GiB | 6 GiB |
+| Open-Jev 2B on CPU (limit 14 GiB) | 10 GiB | 10 GiB |
 | Open WebUI, hello-llm | 1.1 GiB | 1.1 GiB |
 | hub and external-proxy | 0.5 GiB | 0.5 GiB |
-| **Total** | **19.6 GiB** | **23.6 GiB** |
+| **Total** | **23.6 GiB** | **27.6 GiB** |
 
 Argo CD, the GPU Operator and k3s come on top. The 6 GiB per small model is my estimate, to check in step 1. Both profiles fit with room to spare.
 
-Open-Jev's CPU speed is also unknown. The one published figure is 17.21 s for a four-category request on 2 vCPUs. The 9950X is far larger and two yes/no questions are less work. If it is still too slow, use `router`.
+**Open-Jev is slow on a CPU.** On the PC's i9-14900K, two questions took 2.6 s at 250 tokens, 10.6 s at 1,000 and 30 s at 2,900 (P50, 6 runs each). mimir's 9950X is not measured yet. Expect to need the `router` profile for live routing.
 
 ## 6. External API keys
 
@@ -252,13 +253,13 @@ Each step ends with a gate. Do not start the next step until it passes.
 
 ### Step 0: Prepare mimir
 - Done 2026-12-18: the cluster is reachable and healthy, and Git matches it. Results are in [NOTES.md](NOTES.md).
-- Still to do: fix the GPU power fault and the `hello-llm` key, and check free disk with `df -h / /models`.
+- The GPU power sensor fault remains, with a 370 W cap as the workaround. 1.7 TB of disk is free.
 - Run `git pull` in `D:\code\mimir-gitops`. The local clone is five commits behind GitHub and lacks the vLLM crash fix, so do not apply manifests from it. Argo CD reads GitHub, which is current.
 
 **Gate:** all checks pass, Git matches the cluster, and at least 8 GiB of memory is free with vLLM running.
 
 ### Step 1: Shared GPU and Open-Jev speed
-- **Blocked until the GPU power fault in [NOTES.md](NOTES.md) is fixed.** Speed results from a throttled GPU mean nothing.
+- The card runs slow because of a false power reading (see [NOTES.md](NOTES.md)). Speeds compare models with each other on this card. They do not show what a healthy card would do.
 - Turn on time-slicing. Add the fast and first two lab models, `hub-profile`, and a profile option in `mimir-up.sh`.
 - Review the Open-Jev code, then build its CPU and GPU images. Run it with no Ingress.
 - Send 200 synthetic requests, two yes/no questions each, at 200, 1,000 and 3,000 tokens. Record P50, P95 and peak memory, on CPU under `pair` and on GPU under `router`.

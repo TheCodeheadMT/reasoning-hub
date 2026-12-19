@@ -26,6 +26,8 @@ python -m venv .venv
 | `hub/external_proxy.py` | The only process with provider keys. It checks the data rule again. |
 | `hub/store.py` | Usage log and spending cap |
 | `hub/keys.py` | Makes app keys: `python -m hub.keys my-app` |
+| `hub/profile.py` | `hub-profile`: downloads models and chooses which are loaded on the GPU |
+| `ops/bench_jev.py` | Open-Jev speed test |
 | `config/hub.yaml` | Models, tiers, thresholds and limits |
 
 Kubernetes manifests live in the separate `mimir-gitops` repo. This repo holds the code, tests, CI and notes.
