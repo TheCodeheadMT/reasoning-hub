@@ -26,15 +26,22 @@
 | 2026-12-18 | Step 1 | Prepared, not deployed. Added `hub-profile`, three model Deployments, GPU sharing, Open-Jev for CPU and GPU, and the `mimir-up.sh` change. Reviewed the Open-Jev code at the pinned commit: no unsafe loading, no network use at run time. 96 tests pass; six breakages of `hub-profile` were all caught. |
 | 2026-12-18 | Step 1 | Ran the real Open-Jev on the PC's CPU with the hub. Scores look sensible on 7 hand-written prompts. It is too slow on a CPU to route live (see DESIGN.md section 5), so shadow mode no longer makes chats wait for it. |
 | 2026-12-18 | PC | PyTorch crashes at random on the PC's RTX 5090 in Docker, even on a basic comparison, with CUDA 12.8 and 13.2 builds. The GPU version of Open-Jev is therefore untested until it runs on mimir. |
+| 2026-12-18 | Step 1 | **Rolled out to mimir** (`mimir-gitops` at `1e7c74b`). Switched profiles 12 times in three rounds (`pair` x6, `router` x3, `solo` x3) with no failed load, ending on the 27B. `pair` takes about 2.5 min to load, `router` 1.2 to 1.5, `solo` 1.75. Only the hub can reach Open-Jev, checked from pods in `llm` and `reasoning-hub`; Open-Jev can reach nothing. |
+| 2026-12-18 | Step 1 | Open-Jev on the GPU first returned 500 for every request while its health check passed. PyTorch 2.14 compiles a Triton kernel at run time, which needs a C compiler and a writable home. Fixed with `TORCH_DISABLE_NATIVE_JIT=1`. P95 is now 0.30 s at 1,000 tokens, so the gate is met. |
+
+### Open after step 1
+
+- **The small Qwen models often think until they hit the token limit and return an empty reply.** With thinking on and 4,000 tokens, one easy prompt ran out 6 of 6 times on `qwen3.5-4b`, 4 of 5 on `qwen3.5-9b` called by name, and 1 of 5 on `qwen3.5-9b` through `hub-reasoning`. Gemma 4 12B never did (about 560 tokens). `hub-document` turns thinking off and is not affected.
+- `hub-profile` trusts the health check, so it would not notice a model that is healthy but fails every request, as Open-Jev did.
+- The updated `mimir-up.sh` still has to be copied to mimir by hand.
 
 ### Open after step 3
 
-- The step 3 gate also asks that a test pod cannot reach Open-Jev. Open-Jev is not deployed yet, so check it in step 1.
 - New images are not deployed automatically. Change `newTag` in `mimir-gitops` to release one.
 
 ### Open after step 2
 
-- Not yet run against real Open-Jev or a real provider.
+- Not yet run against a real provider.
 - Open-Jev starts in `shadow` mode: it is logged, and the simple rule decides. Its thresholds (0.5 reasoning, 0.2 personal information) are placeholders until step 5.
 - Rate limits, token budgets, the bounded queue and MCP come in step 6.
 

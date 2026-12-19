@@ -136,11 +136,11 @@ Yes, a smaller Qwen frees enough room to load other models beside it. Use `pair`
 
 | Profile | On the GPU | GPU memory set aside | Open-Jev | Use it for |
 |---|---|---|---|---|
-| `pair` (default) | fast model + one lab model | 27% + 55% = about 19.7 GiB | CPU | Two real tiers, comparing lab models |
-| `router` | one lab model + Open-Jev | 55% + about 7 GiB = about 20.2 GiB | GPU | Testing routing at realistic speed |
+| `pair` (default) | fast model + one lab model | 27% + 55%; 17.3 to 18.4 GiB measured | CPU | Two real tiers, comparing lab models |
+| `router` | one lab model + Open-Jev | 55% + 4.4 GiB; 15.8 to 16.9 GiB measured | GPU | Testing routing at realistic speed |
 | `solo` | one large model | 92% = about 22 GiB | CPU | Today's 27B, or a larger candidate |
 
-The GPU has 24 GiB. The Open-Jev figure is its published peak of 6.9 GiB at batch size 32; two questions should need less.
+The GPU has 24 GiB.
 
 ### Candidate models
 
@@ -187,7 +187,9 @@ mimir has 58.7 GiB of usable RAM, checked live on 2026-12-18. With the 27B loade
 
 Argo CD, the GPU Operator and k3s come on top. The 6 GiB per small model is my estimate, to check in step 1. Both profiles fit with room to spare.
 
-**Open-Jev is slow on a CPU.** On the PC's i9-14900K, two questions took 2.6 s at 250 tokens, 10.6 s at 1,000 and 30 s at 2,900 (P50, 6 runs each). mimir's 9950X is not measured yet. Expect to need the `router` profile for live routing.
+**Open-Jev is slow on a CPU.** On the PC's i9-14900K, two questions took 2.6 s at 250 tokens, 10.6 s at 1,000 and 30 s at 2,900 (P50, 6 runs each). mimir's 9950X had a P95 of 1.8 s, 7.7 s and 24 s (20 runs each). Live routing therefore needs the `router` profile.
+
+**On mimir's GPU it meets the target.** P95 with nothing else running: 0.10 s at 250 tokens, 0.30 s at 1,000 and 0.91 s at 2,900 (200 runs each). With three chats generating on Gemma: 0.26 s, 0.83 s and 2.20 s (60 runs each).
 
 ## 6. External API keys
 
