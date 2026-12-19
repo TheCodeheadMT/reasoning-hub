@@ -31,7 +31,7 @@
 
 ### Open after step 1
 
-- **The small Qwen models often think until they hit the token limit and return an empty reply.** With thinking on and 4,000 tokens, one easy prompt ran out 6 of 6 times on `qwen3.5-4b`, 4 of 5 on `qwen3.5-9b` called by name, and 1 of 5 on `qwen3.5-9b` through `hub-reasoning`. Gemma 4 12B never did (about 560 tokens). `hub-document` turns thinking off and is not affected.
+- **The small Qwen models often think until they hit the token limit and return an empty reply.** With thinking on and 4,000 tokens, one easy prompt ran out 6 of 6 times on `qwen3.5-4b`, 4 of 5 on `qwen3.5-9b` called by name, and 1 of 5 on `qwen3.5-9b` through `hub-reasoning`. Gemma 4 12B never did (about 560 tokens). `hub-document` turns thinking off and is not affected. `hub-reasoning` now prefers Gemma, but only one lab model is loaded at a time, so load Gemma (`hub-profile pair gemma-4-12b`) to avoid this. If the 9B is the one loaded, it still answers.
 - `hub-profile` trusts the health check, so it would not notice a model that is healthy but fails every request, as Open-Jev did.
 - The updated `mimir-up.sh` still has to be copied to mimir by hand.
 

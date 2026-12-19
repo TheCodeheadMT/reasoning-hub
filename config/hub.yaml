@@ -3,7 +3,7 @@
 local_models:
   qwen3.5-4b:
     base_url: http://vllm-fast.llm.svc.cluster.local:8000/v1
-    load_hint: hub-profile pair qwen3.5-9b
+    load_hint: hub-profile pair gemma-4-12b
   qwen3.5-9b:
     base_url: http://vllm-lab-qwen9b.llm.svc.cluster.local:8000/v1
     load_hint: hub-profile pair qwen3.5-9b
@@ -21,7 +21,8 @@ tiers:
     thinking: false
     max_tokens: 1000
   hub-reasoning:
-    models: [qwen3.5-9b, gemma-4-12b, qwen3.8-27b, qwen3.5-4b]
+    # Gemma first: the small Qwen models can spend every token thinking and reply with nothing.
+    models: [gemma-4-12b, qwen3.5-9b, qwen3.8-27b, qwen3.5-4b]
     thinking: true
     max_tokens: 4000
 

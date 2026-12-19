@@ -149,8 +149,8 @@ Sizes are the weight files on Hugging Face, read 2026-12-18. All six are Apache-
 | Model | Weights | Role | Developer |
 |---|---|---|---|
 | `cyankiwi/Qwen3.5-4B-AWQ-4bit` | 3.8 GiB | fast | Alibaba, community-quantized |
-| `cyankiwi/Qwen3.5-9B-AWQ-4bit` | 8.4 GiB | lab, first | Alibaba, community-quantized |
-| `google/gemma-4-12B-it-qat-w4a16-ct` | 9.6 GiB | lab, second | Google (US), quantized by Google for vLLM |
+| `cyankiwi/Qwen3.5-9B-AWQ-4bit` | 8.4 GiB | lab, second | Alibaba, community-quantized |
+| `google/gemma-4-12B-it-qat-w4a16-ct` | 9.6 GiB | lab, first | Google (US), quantized by Google for vLLM |
 | `ibm-granite/granite-4.2-8b-fp8` | 9.0 GiB | lab, third | IBM (US) |
 | `openai/gpt-oss-20b` | 12.8 GiB | solo | OpenAI (US) |
 | `RedHatAI/Qwen3.8-27B-INT4` | 18.1 GiB | solo, already on mimir | Alibaba, quantized by Red Hat |
@@ -163,7 +163,7 @@ The fast, first two lab and 27B models total about 40 GB on disk. The 2 TB drive
 
 1. **Share the GPU.** Turn on time-slicing in the GPU Operator so the node advertises 3 GPU slots instead of 1. This is a ConfigMap and one patch, and it needs no reboot.
 2. **One Deployment per model** in `mimir-gitops/platform/`, each at `replicas: 0`, with its own pinned revision, parser flags and memory fraction. Argo CD ignores `replicas`, as it already does for vLLM and Ollama.
-3. **One command to switch:** `hub-profile pair gemma-12b`. It scales the old models to 0, waits for GPU memory to clear, then starts the new ones **one at a time**.
+3. **One command to switch:** `hub-profile pair gemma-4-12b`. It scales the old models to 0, waits for GPU memory to clear, then starts the new ones **one at a time**.
 4. **Adding a model** means one download, one Deployment and one entry in the hub's model list.
 
 ### Risks of sharing

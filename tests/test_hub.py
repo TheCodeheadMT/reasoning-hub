@@ -276,3 +276,8 @@ def test_config_mistakes_fail_at_startup(tmp_path):
         (tmp_path / "c.yaml").write_text(yaml.safe_dump(config), encoding="utf-8")
         with pytest.raises(ValueError):
             load_settings({"HUB_CONFIG": str(tmp_path / "c.yaml")})
+
+
+def test_reasoning_prefers_gemma(world):
+    world.loaded = {"qwen3.5-4b", "qwen3.5-9b", "gemma-4-12b"}
+    assert world.chat(model="hub-reasoning").headers["x-hub-model"] == "gemma-4-12b"
