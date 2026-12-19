@@ -2,8 +2,9 @@
 
 Prototype of the Reasoning Hub: one gateway that gives apps a chat API and an MCP server, enforces a data rule, and routes each request to a local model or an external API.
 
-**Status:** the gateway is deployed on mimir and serves the local 27B model. Open-Jev, smaller test models and external APIs are not connected yet.
+**Status:** the gateway runs on mimir with the local 27B model, three smaller test models and Open-Jev. External APIs are not connected yet.
 
+- [HANDOFF.md](HANDOFF.md): start here to set up another computer or pick up the work
 - [DESIGN.md](DESIGN.md): architecture, models, security and the step-by-step build plan
 - [NOTES.md](NOTES.md): decisions and progress log
 
@@ -27,6 +28,7 @@ python -m venv .venv
 | `hub/store.py` | Usage log and spending cap |
 | `hub/keys.py` | Makes app keys: `python -m hub.keys my-app` |
 | `hub/profile.py` | `hub-profile`: downloads models and chooses which are loaded on the GPU |
+| `ops/ask.py` | Sends one test chat through the hub |
 | `ops/bench_jev.py` | Open-Jev speed test |
 | `config/hub.yaml` | Models, tiers, thresholds and limits |
 

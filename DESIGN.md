@@ -256,7 +256,6 @@ Each step ends with a gate. Do not start the next step until it passes.
 ### Step 0: Prepare mimir
 - Done 2026-12-18: the cluster is reachable and healthy, and Git matches it. Results are in [NOTES.md](NOTES.md).
 - The GPU power sensor fault remains, with a 370 W cap as the workaround. 1.7 TB of disk is free.
-- Run `git pull` in `D:\code\mimir-gitops`. The local clone is five commits behind GitHub and lacks the vLLM crash fix, so do not apply manifests from it. Argo CD reads GitHub, which is current.
 
 **Gate:** all checks pass, Git matches the cluster, and at least 8 GiB of memory is free with vLLM running.
 
